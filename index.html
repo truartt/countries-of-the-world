@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Countries of the World</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Start screen -->
+  <section id="start-screen" class="start">
+    <div class="start-inner">
+      <h1>Countries of the World</h1>
+      <p class="subtitle">How many countries can you name?</p>
+      <p class="meta">195 countries · 15 minutes · type names, no Enter needed</p>
+      <button id="start-btn" class="btn btn-primary btn-large" type="button">START</button>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <div id="game" class="game" hidden>
+    <header class="topbar">
+      <div class="title">Countries of the World</div>
+      <div class="stats">
+        <div class="stat"><span class="label">Score</span><span class="value"><span id="score">0</span> / 195</span></div>
+        <div class="stat"><span class="label">Completed</span><span class="value" id="completed">0</span></div>
+        <div class="stat"><span class="label">Remaining</span><span class="value" id="remaining">195</span></div>
+        <div class="stat timer"><span class="label">Time left</span><span class="value" id="timer">15:00</span></div>
+      </div>
+    </header>
+
+    <div class="progress" aria-label="Completion">
+      <div class="progress-bar" id="progress-bar"></div>
+      <span class="progress-text" id="progress-text">0%</span>
+    </div>
+
+    <div class="controls" id="controls">
+      <input id="answer" class="answer" type="text" placeholder="Type a country name..."
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Country name">
+      <button id="pause-btn" class="btn" type="button">Pause</button>
+      <button id="giveup-btn" class="btn" type="button">Give Up</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <div class="confirm" id="restart-confirm" hidden>
+        <span>Restart from zero?</span>
+        <button id="restart-yes" class="btn btn-danger" type="button">Yes, restart</button>
+        <button id="restart-no" class="btn" type="button">Cancel</button>
+      </div>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite">&nbsp;</div>
+
+    <div class="board">
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map" role="img" aria-label="World map with country markers"></svg>
+        <div class="zoom-controls">
+          <button type="button" id="zoom-in" title="Zoom in">+</button>
+          <button type="button" id="zoom-out" title="Zoom out">−</button>
+          <button type="button" id="zoom-reset" title="Reset view">⟲</button>
+        </div>
+        <div class="map-hint">Scroll or pinch to zoom · drag to pan</div>
+        <div class="tooltip" id="tooltip" hidden></div>
+        <div class="pause-overlay" id="pause-overlay" hidden>
+          <div class="pause-title">Paused</div>
+          <button id="resume-btn" class="btn btn-primary" type="button">RESUME</button>
+        </div>
+      </div>
+
+      <!-- End screen / results -->
+      <aside class="results" id="results" hidden>
+        <h2 id="result-title">Results</h2>
+        <p class="result-message" id="result-message"></p>
+        <div class="summary">
+          <div><span class="label">Final score</span><span class="value" id="r-score"></span></div>
+          <div><span class="label">Correct</span><span class="value ok" id="r-correct"></span></div>
+          <div><span class="label">Missed</span><span class="value miss" id="r-missed"></span></div>
+          <div><span class="label">Completion</span><span class="value" id="r-percent"></span></div>
+          <div><span class="label">Time taken</span><span class="value" id="r-time"></span></div>
+        </div>
+        <button id="tryagain-btn" class="btn btn-primary" type="button">TRY AGAIN</button>
+
+        <h3 id="missed-heading">Missed countries</h3>
+        <p class="hint">Hover a name to see it on the map, click to zoom in.</p>
+        <div id="missed-list" class="continent-list"></div>
+
+        <details class="correct-details">
+          <summary>Correctly guessed countries (<span id="correct-count">0</span>)</summary>
+          <div id="correct-list" class="continent-list"></div>
+        </details>
+      </aside>
+    </div>
+  </div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="vendor/world-50m.js"></script>
+  <script src="js/countries.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
