@@ -203,28 +203,48 @@
   function setFeedback(html) { el.feedback.innerHTML = html || "&nbsp;"; }
 
   // ---------- Sound ----------
-  // A short, soft two-note chime generated with the Web Audio API (no audio files).
-  let audio = null;
-  function initAudio() {
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === "suspended") audio.resume();
-    } catch (e) { audio = null; }
+  // A short two-note chime, built once as a WAV and played through a normal <audio> element.
+  // (Safari can silently suspend Web Audio, and iPhones mute it with the silent switch.)
+  function makeChimeUrl() {
+    const rate = 22050, length = Math.round(rate * 0.27);
+    const buf = new DataView(new ArrayBuffer(44 + length * 2));
+    const text = (at, str) => [...str].forEach((ch, i) => buf.setUint8(at + i, ch.charCodeAt(0)));
+    text(0, "RIFF"); buf.setUint32(4, 36 + length * 2, true); text(8, "WAVE");
+    text(12, "fmt "); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+    buf.setUint32(24, rate, true); buf.setUint32(28, rate * 2, true); buf.setUint16(32, 2, true);
+    buf.setUint16(34, 16, true); text(36, "data"); buf.setUint32(40, length * 2, true);
+    const note = (t, freq, start) => {
+      const x = t - start;
+      if (x < 0 || x > 0.2) return 0;
+      return Math.sin(2 * Math.PI * freq * x) * Math.min(1, x / 0.008) * Math.exp(-x * 22);
+    };
+    for (let i = 0; i < length; i++) {
+      const t = i / rate;
+      const v = 0.45 * (note(t, 880, 0) + note(t, 1320, 0.07));
+      buf.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true);
+    }
+    let bin = "";
+    new Uint8Array(buf.buffer).forEach((byte) => (bin += String.fromCharCode(byte)));
+    return "data:audio/wav;base64," + btoa(bin);
   }
+
+  const chime = new Audio(makeChimeUrl());
+  chime.preload = "auto";
+
+  // Browsers only allow sound after a click: play it silently once when the game starts.
+  function initAudio() {
+    chime.muted = true;
+    const restore = () => { chime.pause(); chime.currentTime = 0; chime.muted = false; };
+    Promise.resolve(chime.play()).then(restore, restore);
+  }
+
   function playCorrect() {
-    if (!audio) return;
-    const t = audio.currentTime;
-    [[880, 0], [1320, 0.07]].forEach(([freq, delay]) => {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t + delay);
-      gain.gain.exponentialRampToValueAtTime(0.12, t + delay + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.18);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t + delay);
-      osc.stop(t + delay + 0.2);
+    chime.muted = false;
+    chime.currentTime = 0;
+    Promise.resolve(chime.play()).catch((err) => {
+      if (err && err.name === "NotAllowedError") {
+        el.feedback.append(" · Your browser is blocking sound for this page");
+      }
     });
   }
 
